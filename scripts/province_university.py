@@ -5,10 +5,11 @@
 作者: 王传康
 日期: 2026-06-18
 功能: 生成3张交互式图表
-  图表6: 各省考研报名人数中国地图 (Choropleth)
+  图表6: 各省考研报名人数中国地图 (Scattergeo 气泡地图)
   图表7: 985高校招生规模排行榜 (横向棒棒糖图)
   图表8: 985高校推免与统考结构变化 (堆叠柱状图)
 数据来源: 各省教育考试院、985高校研究生院官网
+风格: 暖色活版印刷 (赤陶 · 琥珀 · 鼠尾草绿 · 骨白底)
 """
 
 import sys
@@ -24,16 +25,23 @@ import plotly.io as pio
 
 pio.templates.default = 'plotly_white'
 
-BASE_DIR = Path(r"C:\Users\leonado\Desktop\数据可视化数据")
+BASE_DIR = Path(r"C:\Users\leonado\Desktop\数据可视化期末作业")
 DATA_DIR = BASE_DIR / "data"
 OUTPUT_DIR = BASE_DIR / "结果文档"
 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
-COLOR_BLUE = '#2B5C8F'
-COLOR_GOLD = '#C4A45A'
-COLOR_RED = '#C44E52'
-COLOR_GREEN = '#4C9F70'
-COLOR_ORANGE = '#E67E22'
+# 暖色活版印刷配色
+COLOR_TERRACOTTA = '#C4734F'
+COLOR_AMBER = '#D4943A'
+COLOR_RUST = '#A0523C'
+COLOR_SAGE = '#8B9A7B'
+COLOR_INK = '#3B2F2F'
+COLOR_INK_LIGHT = '#6B5B5B'
+COLOR_BONE = '#F5F0E8'
+COLOR_CREAM = '#FBF7F0'
+COLOR_PARCHMENT = '#EDE4D3'
+
+FONT_FAMILY = "'EB Garamond', 'Noto Serif SC', Georgia, serif"
 
 
 # ============================================================
@@ -43,7 +51,6 @@ def chart6_province_map():
     """中国Scattergeo气泡地图: 用气泡大小和颜色表示报名人数"""
     df = pd.read_csv(DATA_DIR / "各省考研报名人数_长格式.csv", encoding='utf-8-sig')
 
-    # 省份省会/中心坐标
     province_coords = {
         '北京': (39.9, 116.4), '天津': (39.1, 117.2), '上海': (31.2, 121.5),
         '重庆': (29.6, 106.5), '河北': (38.0, 114.5), '山西': (37.9, 112.6),
@@ -58,16 +65,13 @@ def chart6_province_map():
         '新疆': (43.8, 87.6)
     }
 
-    # 添加坐标列
     df['lat'] = df['省份'].map(lambda x: province_coords.get(x, (None, None))[0] if x in province_coords else None)
     df['lon'] = df['省份'].map(lambda x: province_coords.get(x, (None, None))[1] if x in province_coords else None)
     df_map = df.dropna(subset=['lat', 'lon']).copy()
 
-    # 获取2025年数据作为默认展示
     df_2025 = df_map[df_map['年份'] == 2025].copy()
     years = sorted(df_map['年份'].unique())
 
-    # 构建各年份帧
     frames = []
     for yr in years:
         df_yr = df_map[df_map['年份'] == yr].copy()
@@ -77,20 +81,21 @@ def chart6_province_map():
                 mode='markers+text',
                 text=df_yr['省份'],
                 textposition='top center',
-                textfont=dict(size=10, color='#333', family='Microsoft YaHei'),
+                textfont=dict(size=10, color=COLOR_INK, family=FONT_FAMILY),
                 marker=dict(
                     size=df_yr['报名人数_万'] * 1.2 + 8,
                     color=df_yr['报名人数_万'],
                     colorscale=[
-                        [0, '#E3F2FD'], [0.3, '#90CAF9'],
-                        [0.6, '#42A5F5'], [0.8, '#1E88E5'],
-                        [1, '#0D47A1']
+                        [0, COLOR_CREAM],
+                        [0.3, COLOR_AMBER],
+                        [0.6, COLOR_TERRACOTTA],
+                        [1, COLOR_RUST]
                     ],
                     cmin=0, cmax=45,
                     showscale=True,
                     colorbar=dict(
-                        title=dict(text='报名人数(万)', font=dict(size=12)),
-                        tickfont=dict(size=11)
+                        title=dict(text='报名人数(万)', font=dict(size=12, family=FONT_FAMILY)),
+                        tickfont=dict(size=11, family=FONT_FAMILY)
                     ),
                     line=dict(color='white', width=1)
                 ),
@@ -99,27 +104,22 @@ def chart6_province_map():
             name=str(yr)
         ))
 
-    # 初始显示2025年帧
     fig = go.Figure(
         data=[go.Scattergeo(
             lon=df_2025['lon'], lat=df_2025['lat'],
             mode='markers+text',
             text=df_2025['省份'],
             textposition='top center',
-            textfont=dict(size=10, color='#333', family='Microsoft YaHei'),
+            textfont=dict(size=10, color=COLOR_INK, family=FONT_FAMILY),
             marker=dict(
                 size=df_2025['报名人数_万'] * 1.2 + 8,
                 color=df_2025['报名人数_万'],
-                colorscale=[
-                    [0, '#E3F2FD'], [0.3, '#90CAF9'],
-                    [0.6, '#42A5F5'], [0.8, '#1E88E5'],
-                    [1, '#0D47A1']
-                ],
+                colorscale=[[0, COLOR_CREAM], [0.3, COLOR_AMBER], [0.6, COLOR_TERRACOTTA], [1, COLOR_RUST]],
                 cmin=0, cmax=45,
                 showscale=True,
                 colorbar=dict(
-                    title=dict(text='报名人数(万)', font=dict(size=12)),
-                    tickfont=dict(size=11)
+                    title=dict(text='报名人数(万)', font=dict(size=12, family=FONT_FAMILY)),
+                    tickfont=dict(size=11, family=FONT_FAMILY)
                 ),
                 line=dict(color='white', width=1)
             ),
@@ -128,34 +128,30 @@ def chart6_province_map():
         frames=frames
     )
 
-    # 年份切换滑块
     steps = []
     for i, yr in enumerate(years):
         steps.append(dict(
             args=[[str(yr)], dict(frame=dict(duration=500, redraw=True),
-                                   mode='immediate',
-                                   transition=dict(duration=300))],
+                                   mode='immediate', transition=dict(duration=300))],
             label=str(yr), method='animate'
         ))
 
     fig.update_layout(
         title=dict(
-            text='<b>2022-2025年各省考研报名人数分布图</b>',
-            font=dict(size=18, color=COLOR_BLUE), x=0.5
+            text='<b>各省考研报名人数分布图</b><br>'
+                 '<span style="font-size:13px;color:#6B5B5B;font-weight:400;">2022–2025 · 拖动下方滑块切换年份</span>',
+            font=dict(size=20, color=COLOR_INK, family=FONT_FAMILY), x=0, xanchor='left'
         ),
+        font=dict(family=FONT_FAMILY, size=13, color=COLOR_INK),
+        paper_bgcolor='rgba(0,0,0,0)',
         geo=dict(
-            scope='asia',
-            showframe=False,
-            showcoastlines=True,
-            coastlinecolor='#ccc',
-            projection_type='mercator',
-            lonaxis=dict(range=[75, 140]),
-            lataxis=dict(range=[17, 55]),
-            showcountries=True,
-            countrycolor='#ddd',
-            bgcolor='rgba(255,255,255,0.95)',
-            showland=True,
-            landcolor='#fafafa'
+            scope='asia', showframe=True, showcoastlines=True,
+            coastlinecolor='rgba(59,47,47,0.35)', projection_type='mercator',
+            lonaxis=dict(range=[75, 140]), lataxis=dict(range=[17, 55]),
+            showcountries=True, countrycolor='rgba(59,47,47,0.18)',
+            showocean=True, oceancolor='rgba(245,240,232,0.35)',
+            bgcolor='rgba(245,240,232,0.6)', showland=True,
+            landcolor='rgba(245,240,232,0.75)'
         ),
         updatemenus=[dict(
             type='buttons', showactive=False,
@@ -163,15 +159,13 @@ def chart6_province_map():
             buttons=[
                 dict(label='▶ 播放', method='animate',
                      args=[None, dict(frame=dict(duration=800, redraw=True),
-                                       fromcurrent=True,
-                                       transition=dict(duration=400))]),
+                                       fromcurrent=True, transition=dict(duration=400))]),
                 dict(label='⏸ 暂停', method='animate',
-                     args=[[None], dict(frame=dict(duration=0, redraw=True),
-                                         mode='immediate')])
+                     args=[[None], dict(frame=dict(duration=0, redraw=True), mode='immediate')])
             ]
         )],
         sliders=[dict(
-            currentvalue=dict(prefix='年份: ', font=dict(size=14)),
+            currentvalue=dict(prefix='年份: ', font=dict(size=14, family=FONT_FAMILY)),
             steps=steps, pad=dict(t=50), x=0.1, xanchor='left', len=0.85
         )],
         width=1000, height=700
@@ -191,59 +185,51 @@ def chart6_province_map():
 def chart7_univ_ranking():
     """横向棒棒糖图: 2025年各985高校硕士招生规模"""
     df = pd.read_csv(DATA_DIR / "985高校招生规模排名.csv", encoding='utf-8-sig')
-
-    # 取2025年数据, 按招生人数排序
     df_2025 = df[df['年份'] == 2025].sort_values('总招生人数', ascending=True)
 
     fig = go.Figure()
 
-    # 棒棒糖的"棒" (水平线)
     for i, row in df_2025.iterrows():
         fig.add_trace(go.Scatter(
             x=[0, row['总招生人数']],
             y=[row['高校'], row['高校']],
             mode='lines',
-            line=dict(color='#B0BEC5', width=1.5),
+            line=dict(color='rgba(59,47,47,0.15)', width=1.5),
             showlegend=False,
             hoverinfo='skip'
         ))
 
-    # 棒棒糖的"糖" (圆形标记)
     fig.add_trace(go.Scatter(
         x=df_2025['总招生人数'].values,
         y=df_2025['高校'].values,
         mode='markers+text',
         name='招生人数',
         marker=dict(
-            size=df_2025['总招生人数'].values / 80 + 6,  # 气泡大小按招生规模缩放
-            color=COLOR_BLUE,
+            size=df_2025['总招生人数'].values / 80 + 6,
+            color=COLOR_TERRACOTTA,
             line=dict(color='white', width=1.5)
         ),
         text=[f'{v}人' for v in df_2025['总招生人数'].values],
         textposition='middle right',
-        textfont=dict(size=11, color='#333'),
+        textfont=dict(size=11, color=COLOR_INK, family=FONT_FAMILY),
         hovertemplate='<b>%{y}</b><br>招生总人数: %{x}人<extra></extra>'
     ))
 
     fig.update_layout(
         title=dict(
-            text='<b>2025年985高校硕士招生规模排行榜</b>',
-            font=dict(size=18, color=COLOR_BLUE), x=0.5
+            text='<b>985高校硕士招生规模排行榜</b><br>'
+                 '<span style="font-size:13px;color:#6B5B5B;font-weight:400;">2025年 · Top30高校硕士招生总人数</span>',
+            font=dict(size=20, color=COLOR_INK, family=FONT_FAMILY), x=0, xanchor='left'
         ),
-        xaxis=dict(
-            title='硕士招生总人数(人)',
-            title_font=dict(size=13),
-            tickfont=dict(size=11),
-            gridcolor='#f0f0f0'
-        ),
-        yaxis=dict(
-            title='',
-            tickfont=dict(size=10),
-            automargin=True
-        ),
+        font=dict(family=FONT_FAMILY, size=13, color=COLOR_INK),
+        plot_bgcolor='rgba(245,240,232,0.5)',
+        paper_bgcolor='rgba(0,0,0,0)',
+        xaxis=dict(title='硕士招生总人数(人)', title_font=dict(size=13, family=FONT_FAMILY),
+                   tickfont=dict(size=11), gridcolor='rgba(59,47,47,0.06)'),
+        yaxis=dict(title='', tickfont=dict(size=10, family=FONT_FAMILY), automargin=True),
         showlegend=False,
         width=1000, height=900,
-        margin=dict(l=140, r=80, t=60, b=40)
+        margin=dict(l=140, r=80, t=70, b=40)
     )
 
     outpath_html = OUTPUT_DIR / "985高校_招生规模排行榜.html"
@@ -261,28 +247,25 @@ def chart8_tuimian_structure():
     """堆叠柱状图: 推免人数+统考名额, 折线表示推免占比趋势"""
     df = pd.read_csv(DATA_DIR / "985高校招生结构分析.csv", encoding='utf-8-sig')
 
-    # 按年份汇总所有985高校
     yearly = df.groupby('年份').agg({
         '总招生人数': 'sum',
         '推免占比_pct': 'mean'
     }).reset_index()
 
-    # 计算推免和统考人数
     yearly['推免人数'] = yearly['总招生人数'] * yearly['推免占比_pct'] / 100
     yearly['统考人数'] = yearly['总招生人数'] - yearly['推免人数']
 
     fig = make_subplots(specs=[[{"secondary_y": True}]])
 
-    # 堆叠柱状图
     fig.add_trace(
         go.Bar(
             name='统考名额',
             x=yearly['年份'].astype(str),
             y=yearly['统考人数'],
-            marker_color=COLOR_GREEN,
+            marker_color=COLOR_SAGE,
             text=[f'{v:.0f}人' for v in yearly['统考人数']],
             textposition='inside',
-            textfont=dict(size=11, color='white'),
+            textfont=dict(size=11, color='white', family=FONT_FAMILY),
             hovertemplate='<b>%{x}年</b><br>统考名额: %{y:.0f}人<extra></extra>'
         ),
         secondary_y=False
@@ -293,27 +276,26 @@ def chart8_tuimian_structure():
             name='推免名额',
             x=yearly['年份'].astype(str),
             y=yearly['推免人数'],
-            marker_color=COLOR_ORANGE,
+            marker_color=COLOR_AMBER,
             text=[f'{v:.0f}人' for v in yearly['推免人数']],
             textposition='inside',
-            textfont=dict(size=11, color='white'),
+            textfont=dict(size=11, color='white', family=FONT_FAMILY),
             hovertemplate='<b>%{x}年</b><br>推免名额: %{y:.0f}人<extra></extra>'
         ),
         secondary_y=False
     )
 
-    # 推免占比折线
     fig.add_trace(
         go.Scatter(
             name='推免占比(%)',
             x=yearly['年份'].astype(str),
             y=yearly['推免占比_pct'],
             mode='lines+markers+text',
-            marker=dict(size=12, color=COLOR_RED, symbol='diamond'),
-            line=dict(width=3, color=COLOR_RED, dash='dash'),
+            marker=dict(size=12, color=COLOR_RUST, symbol='diamond'),
+            line=dict(width=3, color=COLOR_RUST, dash='dash'),
             text=[f'{v:.1f}%' for v in yearly['推免占比_pct']],
             textposition='top center',
-            textfont=dict(size=13, color=COLOR_RED),
+            textfont=dict(size=13, color=COLOR_RUST, family=FONT_FAMILY),
             hovertemplate='<b>%{x}年</b><br>推免占比: %{y:.1f}%<extra></extra>'
         ),
         secondary_y=True
@@ -322,23 +304,23 @@ def chart8_tuimian_structure():
     fig.update_layout(
         barmode='stack',
         title=dict(
-            text='<b>2022-2025年985高校推免与统考名额结构变化</b>',
-            font=dict(size=18, color=COLOR_BLUE), x=0.5
+            text='<b>985高校推免与统考名额结构变化</b><br>'
+                 '<span style="font-size:13px;color:#6B5B5B;font-weight:400;">2022–2025 · 推免占比持续攀升压缩统考空间</span>',
+            font=dict(size=20, color=COLOR_INK, family=FONT_FAMILY), x=0, xanchor='left'
         ),
-        xaxis=dict(title='年份', title_font=dict(size=13), tickfont=dict(size=12)),
-        yaxis=dict(
-            title='招生人数(人)',
-            title_font=dict(size=12),
-            tickfont=dict(size=11),
-            range=[0, yearly['总招生人数'].max() * 1.2]
-        ),
-        yaxis2=dict(
-            title='推免占比(%)',
-            title_font=dict(size=12, color=COLOR_RED),
-            tickfont=dict(size=11),
-            range=[20, 60]
-        ),
-        legend=dict(x=0.02, y=0.98, font=dict(size=11)),
+        font=dict(family=FONT_FAMILY, size=13, color=COLOR_INK),
+        plot_bgcolor='rgba(245,240,232,0.5)',
+        paper_bgcolor='rgba(0,0,0,0)',
+        xaxis=dict(title='年份', title_font=dict(size=13, family=FONT_FAMILY),
+                   tickfont=dict(size=12), gridcolor='rgba(59,47,47,0.06)'),
+        yaxis=dict(title='招生人数(人)', title_font=dict(size=12, family=FONT_FAMILY),
+                   tickfont=dict(size=11), range=[0, yearly['总招生人数'].max() * 1.2],
+                   gridcolor='rgba(59,47,47,0.06)'),
+        yaxis2=dict(title='推免占比(%)', title_font=dict(size=12, color=COLOR_RUST, family=FONT_FAMILY),
+                   tickfont=dict(size=11), range=[20, 60], gridcolor='rgba(59,47,47,0.03)'),
+        legend=dict(x=0.02, y=0.98, font=dict(size=11, family=FONT_FAMILY),
+                    bgcolor='rgba(245,240,232,0.8)', bordercolor=COLOR_PARCHMENT,
+                    orientation='h'),
         hovermode='x unified',
         width=1000, height=600
     )
